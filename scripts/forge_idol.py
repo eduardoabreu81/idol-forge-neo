@@ -29,6 +29,14 @@ else:
         print("[Idol] failed to enable, Forge Neo is unchanged:")
         traceback.print_exc()
 
+if ENABLED:
+    try:
+        from forge_idol.native import presets
+
+        presets.hook()  # Forge Neo's preset registry: on every load, since a UI reload clears the callbacks
+    except Exception as e:
+        print(f"[Idol] could not add its UI preset: {e}")
+
 
 class Script(scripts.Script):
     sorting_priority = 10
