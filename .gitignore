@@ -5,3 +5,8 @@ __pycache__/
 
 # the GitHub wiki is a repository of its own
 wiki/
+
+# internal docs, kept local
+docs/
+AGENTS.md
+AGENTS.local.md
