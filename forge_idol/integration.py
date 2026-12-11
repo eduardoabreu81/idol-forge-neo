@@ -186,20 +186,20 @@ def process(p):
         return
     if not getattr(p.sd_model, "is_idol", False):
         raise IdolError("Forge did not load the Idol model. Check the VAE / Text Encoder selection and the console.")
-    from modules import shared
-
-    from .native.presets import PRESET
+    from .native.presets import PRESET, preset_arch, preset_values
 
     # Forge caches the conditioning by prompt, which knows nothing of the picture
     p.clear_prompt_cache()
     p.sd_model.set_request(request, turbo_loras() if request.turbo else None)
 
-    if getattr(shared.opts, "forge_preset", None) != PRESET:
-        # outside the idol preset the slider is another model's Distilled CFG; keep Idol's own shift (and infotext)
+    if preset_arch() != PRESET:
+        # outside an Idol preset the slider is another model's Distilled CFG; keep Idol's own shift (and infotext)
         p.distilled_cfg_scale = SHIFT
     elif getattr(p, "is_api", False) and p.distilled_cfg_scale == API_DEFAULT_DISTILLED_CFG:
-        # an API request that leaves distilled_cfg_scale out gets Forge's Flux default; use the preset's Shift
-        p.distilled_cfg_scale = getattr(shared.opts, f"{PRESET}_i2i_dcfg", SHIFT)
+        # an API request that leaves distilled_cfg_scale out gets Forge's Flux default; use the preset's img2img Shift
+        # (a registry preset's 0 keeps the slider's value, and an API request has no slider: Idol's own then)
+        shift = preset_values("i2i").get("shift")
+        p.distilled_cfg_scale = shift if shift and shift > 0 else SHIFT
     p.extra_generation_params.update({"Idol Input": request.mode, "Idol Gaussians": request.num_gaussians})
     if request.turbo:
         p.extra_generation_params["Idol Turbo"] = True

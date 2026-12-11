@@ -63,16 +63,17 @@ def capture(component, **kwargs):
 
 
 def preset_settings():
-    """The sampler, schedule and CFG saved for the idol preset in Settings, which start from the SDK's; a CFG of 0 there
-    keeps the current one (None), as Forge's presets do."""
+    """The img2img sampler, schedule and CFG of the Idol UI preset, which start from the SDK's: the selected preset when
+    it is an Idol one, else the extension's own (Presets Editor; before Forge Neo's preset registry, the idol page of
+    Settings). A CFG of 0 there keeps the current one (None), as Forge's presets do."""
     try:
-        from modules import shared
-        opts = shared.opts
+        from .native import presets
+        values = presets.preset_values("i2i", presets.own_preset())
     except (ImportError, AttributeError):
-        opts = None
-    sampler = getattr(opts, "idol_i2i_sampler", None) or SAMPLER
-    scheduler = getattr(opts, "idol_i2i_scheduler", None) or SCHEDULER
-    cfg = getattr(opts, "idol_i2i_cfg", None)
+        values = {}
+    sampler = values.get("sampler") or SAMPLER
+    scheduler = values.get("scheduler") or SCHEDULER
+    cfg = values.get("cfg")
     cfg = CFG if cfg is None else cfg
     return sampler, scheduler, cfg if cfg > 0 else None
 

@@ -45,6 +45,82 @@ def uses_registry() -> bool:
     return hasattr(presets, "register_arch")
 
 
+# Forge's Sampling fields (registry) and option suffixes (before it) behind the keys of preset_values
+_FIELDS = {"sampler": "sampler", "scheduler": "scheduler", "steps": "step", "cfg": "cfg", "shift": "shift"}
+_SUFFIXES = {"sampler": "sampler", "scheduler": "scheduler", "steps": "step", "cfg": "cfg", "shift": "dcfg"}
+# the option prefix of each part of a preset before the registry, after the architecture (Hires. fix has no sampler or
+# scheduler options there)
+_PREFIXES = {"t2i": "t2i", "hr": "t2i_hr", "i2i": "i2i"}
+
+
+def _selected() -> str:
+    """The UI preset in use, as Forge keeps it in shared.opts.forge_preset: its name with the registry ("Idol", or a
+    user's own from the Presets Editor), its architecture before it ("idol")."""
+    from modules import shared
+
+    return getattr(shared.opts, "forge_preset", None) or ""
+
+
+def _registry_preset(name: str):
+    """The registry's Preset of that name, None when Forge has none by it. main_entry rebinds ALL_PRESETS at every UI
+    build, so it is read at call time."""
+    from modules_forge import main_entry
+
+    return getattr(main_entry, "ALL_PRESETS", {}).get(name)
+
+
+def preset_arch(name: str | None = None) -> str:
+    """The architecture of a UI preset, the selected one by default ("" when there is none).
+      - registry: the preset's arch field, "" when Forge has no preset by that name;
+      - before it: the name itself, which was the architecture."""
+    if name is None:
+        name = _selected()
+    if not uses_registry():
+        return name or ""
+    found = _registry_preset(name)
+    return found.arch if found is not None else ""
+
+
+def preset_values(kind: str = "t2i", name: str | None = None) -> dict:
+    """What a UI preset sets in txt2img ("t2i"), Hires. fix ("hr") or img2img ("i2i"), the selected preset by default:
+    sampler, scheduler, steps, cfg and shift (the Shift slider). {} when the preset is unknown.
+      - registry: the preset's Sampling of that kind (Presets Editor), with Forge's own meaning of 0: keep the value on
+        screen;
+      - before it: the {arch}_{kind}_* options of the preset's Settings page, only those this Forge Neo has (shift is
+        {arch}_*_dcfg, a Flux preset's Distilled CFG instead)."""
+    if kind not in _PREFIXES:
+        raise ValueError(f"unknown preset part {kind!r}: expected one of {', '.join(_PREFIXES)}")
+    if name is None:
+        name = _selected()
+    if not name:
+        return {}
+    if uses_registry():
+        found = _registry_preset(name)
+        sampling = getattr(found, kind, None) if found is not None else None
+        if sampling is None:
+            return {}
+        return {key: getattr(sampling, field) for key, field in _FIELDS.items()}
+
+    from modules import shared
+
+    missing = object()
+    values = {}
+    for key, suffix in _SUFFIXES.items():
+        value = getattr(shared.opts, f"{name}_{_PREFIXES[kind]}_{suffix}", missing)
+        if value is not missing:
+            values[key] = value
+    return values
+
+
+def own_preset() -> str:
+    """The Idol preset to take values from: the selected one when it is an Idol preset (a user's own copy from the
+    Presets Editor included), else the extension's own, NAME with the registry and PRESET before it."""
+    selected = _selected()
+    if preset_arch(selected) == PRESET:
+        return selected
+    return NAME if uses_registry() else PRESET
+
+
 def preset() -> dict:
     """The preset for register_arch: the same values in txt2img, Hires. fix and img2img (Idol runs in img2img alone); a
     size of 0 keeps the one on screen, as in Forge's own presets. SHIFT is positive, so the Shift slider shows. Simple
