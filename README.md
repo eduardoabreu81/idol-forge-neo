@@ -110,7 +110,7 @@ The settings and what to expect from each are in the **[Examples](https://github
 
 - Runs inside img2img - no separate tab, no extra program
 - Works with the Forge Neo model folders and the **VAE / Text Encoder** selector you already use
-- The **idol** UI preset sets the sampler, schedule, steps, CFG and Shift
+- The **Idol** UI preset sets the sampler, schedule, steps, CFG and Shift
 - A small **Idol** panel holds the options and a **3D viewer** you can turn with the mouse
 
 ### 🛡️ Safe by Design
@@ -140,7 +140,7 @@ The settings and what to expect from each are in the **[Examples](https://github
 
 If you use FLUX.2 or Krea 2, you may already have `flux2-vae`.
 
-6. Pick the **idol** UI preset, the `idol_fp16` checkpoint, and **all three** of the image encoder, the FLUX.2 VAE and the decoder under **VAE / Text Encoder**
+6. Pick the **Idol** UI preset (**idol** on an older Forge Neo), the `idol_fp16` checkpoint, and **all three** of the image encoder, the FLUX.2 VAE and the decoder under **VAE / Text Encoder**
 7. Go to **img2img**: the **Idol** panel appears there
 
 These download by themselves the first time they are needed, into `models/Idol`:
@@ -159,7 +159,7 @@ These download by themselves the first time they are needed, into `models/Idol`:
 
 | Setup | Sampler | Schedule type | Steps | CFG | Shift |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Regular** (the idol preset) | Euler | Simple | 50 | 4 | 3 |
+| **Regular** (the Idol preset) | Euler | Simple | 50 | 4 | 3 |
 | **Idol Turbo** | Euler | Simple | 5 (4 to 8) | 1 | 3 |
 
 The panel sets these for you. CFG 4 is what the Idol SDK calls guidance 3. With **Idol Turbo**, CFG and the sampler are fixed, as its guidance is folded into its LoRAs.
