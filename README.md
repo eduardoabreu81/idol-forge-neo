@@ -7,7 +7,7 @@
 <div align="center">
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
-[![Version](https://img.shields.io/badge/Version-0.1.0-brightgreen)](https://github.com/eduardoabreu81/idol-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.2.0-brightgreen)](https://github.com/eduardoabreu81/idol-forge-neo)
 ![Status](https://img.shields.io/badge/Status-Work_in_progress-orange)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green)](LICENSE)
 
@@ -45,6 +45,11 @@ Turn **one picture of an object into a 3D Gaussian splat** with **[Idol](https:/
 ---
 
 ## 🆕 What's New
+
+### v0.2.0 - Forge Neo's New Presets
+
+- **Works with Forge Neo's new UI presets** - after Forge Neo's [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680) the extension stayed disabled; it now loads on the new Forge Neo and on older ones. The preset is now called **Idol** and shows in Forge's **Preset Editor** (Settings > System), where you can change it
+- **Your own Idol presets count** - a preset you save in the Preset Editor for Idol, such as *Idol Fast*, is recognized as Idol: its img2img sampler, schedule, CFG and Shift are used when you pick an Idol checkpoint and when you untick Turbo, and by API requests that leave the Shift out
 
 ### v0.1.0 - First Public Preview
 
