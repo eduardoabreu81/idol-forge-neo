@@ -1,7 +1,7 @@
 """An "idol" UI preset, added at runtime, in whichever preset system the installed Forge Neo has:
   - the preset registry (Forge Neo's presets rewrite): presets are JSON files, and an extension adds an architecture
     with register_arch from on_ui_settings, since Forge clears them before every UI build. The preset then shows in the
-    Presets Editor, where the user can change it;
+    Preset Editor, where the user can change it;
   - before it: PresetArch gains a member and the preset's options are registered through Forge Neo's own
     presets.register, so they match every other preset (as in the MiniMax H3 extension)."""
 
@@ -55,7 +55,7 @@ _PREFIXES = {"t2i": "t2i", "hr": "t2i_hr", "i2i": "i2i"}
 
 def _selected() -> str:
     """The UI preset in use, as Forge keeps it in shared.opts.forge_preset: its name with the registry ("Idol", or a
-    user's own from the Presets Editor), its architecture before it ("idol")."""
+    user's own from the Preset Editor), its architecture before it ("idol")."""
     from modules import shared
 
     return getattr(shared.opts, "forge_preset", None) or ""
@@ -84,7 +84,7 @@ def preset_arch(name: str | None = None) -> str:
 def preset_values(kind: str = "t2i", name: str | None = None) -> dict:
     """What a UI preset sets in txt2img ("t2i"), Hires. fix ("hr") or img2img ("i2i"), the selected preset by default:
     sampler, scheduler, steps, cfg and shift (the Shift slider). {} when the preset is unknown.
-      - registry: the preset's Sampling of that kind (Presets Editor), with Forge's own meaning of 0: keep the value on
+      - registry: the preset's Sampling of that kind (Preset Editor), with Forge's own meaning of 0: keep the value on
         screen;
       - before it: the {arch}_{kind}_* options of the preset's Settings page, only those this Forge Neo has (shift is
         {arch}_*_dcfg, a Flux preset's Distilled CFG instead)."""
@@ -114,7 +114,7 @@ def preset_values(kind: str = "t2i", name: str | None = None) -> dict:
 
 def own_preset() -> str:
     """The Idol preset to take values from: the selected one when it is an Idol preset (a user's own copy from the
-    Presets Editor included), else the extension's own, NAME with the registry and PRESET before it."""
+    Preset Editor included), else the extension's own, NAME with the registry and PRESET before it."""
     selected = _selected()
     if preset_arch(selected) == PRESET:
         return selected

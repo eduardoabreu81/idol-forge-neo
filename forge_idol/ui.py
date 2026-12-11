@@ -64,7 +64,7 @@ def capture(component, **kwargs):
 
 def preset_settings():
     """The img2img sampler, schedule and CFG of the Idol UI preset, which start from the SDK's: the selected preset when
-    it is an Idol one, else the extension's own (Presets Editor; before Forge Neo's preset registry, the idol page of
+    it is an Idol one, else the extension's own (Preset Editor; before Forge Neo's preset registry, the idol page of
     Settings). A CFG of 0 there keeps the current one (None), as Forge's presets do."""
     try:
         from .native import presets
