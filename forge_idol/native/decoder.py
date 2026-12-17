@@ -12,6 +12,7 @@ from .layers import (
     PcdAbsolutePositionEmbedderv2,
     SinusoidalEmbedder,
     TransformerCrossBlock,
+    linear,
 )
 
 BLOCK_DTYPE = torch.float16
@@ -34,17 +35,17 @@ class OctreeProbabilityFixedlenDecoder(nn.Module):
     def __init__(self, model_channels: int, cond_channels: int, num_blocks: int, num_heads: int,
                  mlp_ratio: float = 4.0):
         super().__init__()
-        self.in_proj = nn.Linear(3, model_channels)
+        self.in_proj = linear(3, model_channels)
         self.pos_embedder = PcdAbsolutePositionEmbedderv2(channels=model_channels, in_channels=3)
-        self.input_layer = nn.Linear(model_channels, model_channels)
+        self.input_layer = linear(model_channels, model_channels)
         self.l_embedder = SinusoidalEmbedder(model_channels, max_period=1024, two_pi=True)
-        self.adaLN_modulation = nn.Sequential(nn.SiLU(), nn.Linear(model_channels, 6 * model_channels, bias=True))
+        self.adaLN_modulation = nn.Sequential(nn.SiLU(), linear(model_channels, 6 * model_channels, bias=True))
         self.blocks = nn.ModuleList([
             ModulatedTransformerCrossOnlyBlock(model_channels, ctx_channels=cond_channels, num_heads=num_heads,
                                                mlp_ratio=mlp_ratio)
             for _ in range(num_blocks)
         ])
-        self.out_proj = nn.Linear(model_channels, 2 ** 3)
+        self.out_proj = linear(model_channels, 2 ** 3)
 
     def forward(self, x: torch.Tensor, level: torch.Tensor, cond: torch.Tensor) -> torch.Tensor:
         """x: cell centres [B, L, 3] in [0, 1]; level: the cells' octree resolution [B]; cond: latent [B, Lc, C].
@@ -155,14 +156,14 @@ class GaussianFixedlenDecoder(nn.Module):
             self.ranges[name] = (start, start + size)
             start += size
 
-        self.in_proj = nn.Linear(in_channels, model_channels)
+        self.in_proj = linear(in_channels, model_channels)
         self.pos_embedder = PcdAbsolutePositionEmbedderv2(channels=model_channels, in_channels=3)
-        self.input_layer = nn.Linear(model_channels, model_channels)
+        self.input_layer = linear(model_channels, model_channels)
         self.blocks = nn.ModuleList([
             TransformerCrossBlock(model_channels, ctx_channels=cond_channels, num_heads=num_heads, mlp_ratio=mlp_ratio)
             for _ in range(num_blocks)
         ])
-        self.out_proj = nn.Linear(model_channels, start)
+        self.out_proj = linear(model_channels, start)
         # fixed per-Gaussian offset pattern and the base offset scale, stored with the weights
         self.register_buffer("points_offset_perturbation", torch.zeros(per_anchor, 3))
         self.register_buffer("base_offset_scale", torch.zeros(()))

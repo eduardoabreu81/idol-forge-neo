@@ -18,6 +18,7 @@ from .layers import (
     RePo3DRotaryEmbedding,
     SinusoidalEmbedder,
     UnifiedTransformerBlock,
+    linear,
 )
 
 BLOCK_DTYPE = torch.float16
@@ -53,10 +54,10 @@ class IdolDenoiser(nn.Module):
                                                         head_dim=num_head_channels) for _ in range(count)])
 
         self.t_embedder = SinusoidalEmbedder(model_channels)
-        self.adaLN_modulation = nn.Sequential(nn.SiLU(), nn.Linear(model_channels, 6 * model_channels, bias=True))
-        self.input_layer = nn.Linear(in_channels, model_channels)
-        self.cond_embedder = nn.Linear(cond_channels, model_channels)
-        self.cond_embedder2 = nn.Linear(cond2_channels, model_channels)
+        self.adaLN_modulation = nn.Sequential(nn.SiLU(), linear(model_channels, 6 * model_channels, bias=True))
+        self.input_layer = linear(in_channels, model_channels)
+        self.cond_embedder = linear(cond_channels, model_channels)
+        self.cond_embedder2 = linear(cond2_channels, model_channels)
 
         self.pos_embedder = PcdAbsolutePositionEmbedder(model_channels)
         self.noise_repo_layers = rope_layers(num_refiner_blocks)
@@ -70,8 +71,8 @@ class IdolDenoiser(nn.Module):
         self.blocks = blocks(num_blocks)
 
         self.shift_table = nn.Parameter(torch.zeros(1, 2, model_channels))
-        self.out_layer = nn.Linear(model_channels, in_channels)
-        self.cam_out_layer = nn.Linear(model_channels, cam_channels)
+        self.out_layer = linear(model_channels, in_channels)
+        self.cam_out_layer = linear(model_channels, cam_channels)
 
     def forward(self, x, timestep, context=None, control=None, transformer_options={}, **kwargs):
         """Forge's call: x is the packed latent [B, 1, 1, N], timestep [B] in [0, 1000], context [B, L, 1408]."""

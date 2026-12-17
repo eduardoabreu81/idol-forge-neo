@@ -1,14 +1,36 @@
 """The building blocks of Idol's denoiser and decoders (idol-sdk models/layers.py).
 
 Under Forge's operations every Linear casts its weights to the type of its input, so these blocks keep the SDK's
-precision whatever the file stores: fp16 in the transformer blocks, fp32 in the embeddings and norms. What Forge's
-operations do not cover (norms below, plain parameters) is moved and cast here. Plain torch: CPU tests cover it.
+precision whatever the file stores: fp16 in the transformer blocks, fp32 in the embeddings and norms. On reForge the Linears
+are ComfyUI's, which cast the same way (built_with). What those operations do not cover (norms below, plain parameters) is moved and cast here. Plain torch: CPU tests cover it.
 """
+
+import contextlib
+import contextvars
 
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+
+_linear = contextvars.ContextVar("idol_linear", default=None)
+
+
+@contextlib.contextmanager
+def built_with(make_linear):
+    """The models built inside get their Linears from make_linear(in_features, out_features, bias=True)."""
+    token = _linear.set(make_linear)
+    try:
+        yield
+    finally:
+        _linear.reset(token)
+
+
+def linear(*args, **kwargs) -> nn.Module:
+    make = _linear.get()
+    # torch's own is looked up per call: Forge Neo swaps it while it builds
+    return nn.Linear(*args, **kwargs) if make is None else make(*args, **kwargs)
 
 
 def scaled_dot_product_attention(*args) -> torch.Tensor:
@@ -52,9 +74,9 @@ class FeedForwardNet(nn.Module):
     def __init__(self, channels: int, mlp_ratio: float = 4.0):
         super().__init__()
         self.mlp = nn.Sequential(
-            nn.Linear(channels, int(channels * mlp_ratio)),
+            linear(channels, int(channels * mlp_ratio)),
             nn.GELU(approximate="tanh"),
-            nn.Linear(int(channels * mlp_ratio), channels),
+            linear(int(channels * mlp_ratio), channels),
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -66,9 +88,9 @@ class MLP(nn.Module):
         super().__init__()
         layers = []
         for i in range(mlp_layer_num - 1):
-            layers.append(nn.Linear(channels if i == 0 else inner_channels, inner_channels))
+            layers.append(linear(channels if i == 0 else inner_channels, inner_channels))
             layers.append(nn.GELU(approximate="tanh"))
-        layers.append(nn.Linear(inner_channels, channels_out))
+        layers.append(linear(inner_channels, channels_out))
         self.mlp = nn.Sequential(*layers)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -124,9 +146,9 @@ class SinusoidalEmbedder(nn.Module):
     def __init__(self, hidden_size, frequency_embedding_size=256, max_period=10000, two_pi=False):
         super().__init__()
         self.mlp = nn.Sequential(
-            nn.Linear(frequency_embedding_size, hidden_size, bias=True),
+            linear(frequency_embedding_size, hidden_size, bias=True),
             nn.SiLU(),
-            nn.Linear(hidden_size, hidden_size, bias=True),
+            linear(hidden_size, hidden_size, bias=True),
         )
         self.frequency_embedding_size = frequency_embedding_size
         self.max_period = max_period
@@ -165,10 +187,10 @@ class RePo3DRotaryEmbedding(nn.Module):
         self.num_heads = num_heads
         repo_hidden_size = int(model_channels * repo_hidden_ratio)
         self.norm = LayerNorm32(model_channels)
-        self.gate_map = nn.Linear(model_channels, repo_hidden_size, bias=False)
-        self.content_map = nn.Linear(model_channels, repo_hidden_size, bias=False)
+        self.gate_map = linear(model_channels, repo_hidden_size, bias=False)
+        self.content_map = linear(model_channels, repo_hidden_size, bias=False)
         self.act = nn.SiLU()
-        self.final_map = nn.Linear(repo_hidden_size, 3 * num_heads, bias=False)
+        self.final_map = linear(repo_hidden_size, 3 * num_heads, bias=False)
         # head_dim split into 3 parts for x, y, z
         dim_0 = dim_1 = 2 * (head_dim // 6)
         dims = [dim_0, dim_1, head_dim - dim_0 - dim_1]
@@ -201,13 +223,13 @@ class MultiHeadAttention(nn.Module):
         self.cross = cross
         head_dim = channels // num_heads
         if cross:
-            self.to_q = nn.Linear(channels, channels)
-            self.to_kv = nn.Linear(ctx_channels, channels * 2)
+            self.to_q = linear(channels, channels)
+            self.to_kv = linear(ctx_channels, channels * 2)
         else:
-            self.to_qkv = nn.Linear(channels, channels * 3)
+            self.to_qkv = linear(channels, channels * 3)
         self.q_rms_norm = MultiHeadRMSNorm(head_dim, num_heads)
         self.k_rms_norm = MultiHeadRMSNorm(head_dim, num_heads)
-        self.to_out = nn.Linear(channels, channels)
+        self.to_out = linear(channels, channels)
 
     def forward(self, x: torch.Tensor, context: torch.Tensor | None = None) -> torch.Tensor:
         B, L, _ = x.shape
@@ -228,10 +250,10 @@ class RopeMultiHeadAttention(nn.Module):
         super().__init__()
         self.num_heads = num_heads
         self.head_dim = channels // num_heads
-        self.qkv = nn.Linear(channels, channels * 3)
+        self.qkv = linear(channels, channels * 3)
         self.q_norm = MultiHeadRMSNorm(self.head_dim, num_heads)
         self.k_norm = MultiHeadRMSNorm(self.head_dim, num_heads)
-        self.out = nn.Linear(channels, channels)
+        self.out = linear(channels, channels)
 
     def forward(self, x: torch.Tensor, rope_emb: torch.Tensor) -> torch.Tensor:
         B, L, C = x.shape

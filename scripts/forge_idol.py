@@ -1,4 +1,5 @@
-"""Forge Neo discovers this always-on script when the extension is installed."""
+"""Forge Neo discovers this always-on script when the extension is installed. On reForge (Panchovix) Idol has a tab of its own
+(forge_idol/reforge.py) and no panel in img2img."""
 
 import sys
 import traceback
@@ -10,16 +11,29 @@ if ROOT not in sys.path:
 
 from modules import script_callbacks, scripts
 
-from forge_idol import integration, ui
-from forge_idol.native import compat
+from forge_idol import integration, reforge, ui
 
 ENABLED = False
+REFORGE = reforge.available()
 
-_problems = compat.check()
+if REFORGE:
+    _problems = reforge.check()
+    if _problems:
+        reforge.report(_problems)
+    else:
+        from forge_idol import reforge_ui
 
-if _problems:
-    compat.report(_problems)
+        script_callbacks.on_ui_tabs(reforge_ui.build)
+        script_callbacks.on_app_started(reforge_ui.add_api)
+        print("[Idol] reForge: the Idol tab added (one picture to a 3D object)")
 else:
+    from forge_idol.native import compat
+
+    _problems = compat.check()
+    if _problems:
+        compat.report(_problems)
+
+if not REFORGE and not _problems:
     try:
         from forge_idol.native import patches
 
@@ -51,8 +65,8 @@ class Script(scripts.Script):
 
     def ui(self, is_img2img):
         self.panel = ui.Panel()
-        self.infotext_fields = [(self.panel.mode, "Idol Input"), (self.panel.gaussians, "Idol Gaussians"),
-                                (self.panel.turbo, "Idol Turbo")]
+        options = self.panel.options
+        self.infotext_fields = [(options.mode, "Idol Input"), (options.gaussians, "Idol Gaussians"), (options.turbo, "Idol Turbo")]
         return self.panel.inputs
 
     def before_process(self, p, *args):
@@ -71,8 +85,9 @@ class Script(scripts.Script):
         integration.postprocess(p, processed)
 
 
-script_callbacks.on_before_ui(ui.reset)
-script_callbacks.on_after_component(ui.capture)
-script_callbacks.on_ui_tabs(ui.bind_all)
-script_callbacks.on_app_started(ui.check_bindings)
-script_callbacks.on_script_unloaded(ui.reset)
+if not REFORGE:
+    script_callbacks.on_before_ui(ui.reset)
+    script_callbacks.on_after_component(ui.capture)
+    script_callbacks.on_ui_tabs(ui.bind_all)
+    script_callbacks.on_app_started(ui.check_bindings)
+    script_callbacks.on_script_unloaded(ui.reset)

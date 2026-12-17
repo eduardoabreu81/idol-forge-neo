@@ -35,7 +35,7 @@ def role_of(keys) -> str | None:
     return None
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=1024)
 def _read_keys(path, size, mtime):
     try:
         with open(path, "rb") as stream:

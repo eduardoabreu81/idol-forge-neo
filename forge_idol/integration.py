@@ -250,27 +250,34 @@ def postprocess(p, processed):
 
 
 def _write_object(p, processed, request, engine):
-    global _latest, _latest_source, _latest_base
     from modules import shared
 
-    directory = Path(p.outpath_samples or shared.opts.outdir_samples or "outputs/idol").resolve()
+    directory = Path(p.outpath_samples or shared.opts.outdir_samples or "outputs/idol")
+    infotext = processed.infotexts[0] if processed.infotexts else processed.info
+    settings = dict(steps=p.steps, sampler=p.sampler_name, scheduler=p.scheduler, cfg=p.cfg_scale)
+    processed.comments += write_object(directory, request, engine.gaussian, engine.camera, settings, dict(infotext=infotext))
+
+
+def write_object(directory, request, gaussian, camera, settings, extra=None) -> str:
+    """Writes the chosen files and the .json with the settings, and makes this object the panel's. Returns the lines for the
+    user."""
+    global _latest, _latest_source, _latest_base
+
+    directory = Path(directory).resolve()
     directory.mkdir(parents=True, exist_ok=True)
     base = directory / f"idol-{request.seed}-{uuid.uuid4().hex[:12]}"
-    elements = engine.gaussian.to_ply_elements()
-    source, saved, note = save_files(elements, base, request.formats, request.mesh_resolution, request.mesh_smooth)
-    infotext = processed.infotexts[0] if processed.infotexts else processed.info
+    source, saved, note = save_files(gaussian.to_ply_elements(), base, request.formats, request.mesh_resolution, request.mesh_smooth)
     sidecar = dict(seed=request.seed, mode=request.mode, num_gaussians=request.num_gaussians, turbo=request.turbo, files=saved,
-                   steps=p.steps, sampler=p.sampler_name, scheduler=p.scheduler, cfg=p.cfg_scale, camera=engine.camera,
-                   infotext=infotext)
+                   **settings, camera=camera, **(extra or {}))
     base.with_name(base.name + ".json").write_text(json.dumps(sidecar, indent=2), encoding="utf-8")
     _latest_source = source
     _latest = viewer_file(source, base, saved)
     _latest_base = base
     names = " and ".join(saved)
-    processed.comments += f"Idol object saved to {base}: {names}\n{note}"
     print(f"[Idol] object saved to {base}: {names}")
     if note:
         print(f"[Idol] {note.strip()}")
+    return f"Idol object saved to {base}: {names}\n{note}"
 
 
 def viewer_file(source, base, saved) -> str:
