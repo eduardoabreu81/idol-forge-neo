@@ -7,15 +7,16 @@
 <div align="center">
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
-[![Version](https://img.shields.io/badge/Version-0.2.0-brightgreen)](https://github.com/eduardoabreu81/idol-forge-neo)
+[![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
+[![Version](https://img.shields.io/badge/Version-0.3.0-brightgreen)](https://github.com/eduardoabreu81/idol-forge-neo)
 ![Status](https://img.shields.io/badge/Status-Work_in_progress-orange)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green)](LICENSE)
 
-> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
+> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
 
 </div>
 
-Turn **one picture of an object into a 3D Gaussian splat** with **[Idol](https://huggingface.co/speridlabs/idol)** inside Forge Neo's img2img tab, using the checkpoint, sampler and Generate button you already know. One picture goes in; the whole object comes out, including the sides the picture never showed, as a `.ply`, a `.spz` or a `.glb` mesh.
+Turn **one picture of an object into a 3D Gaussian splat** with **[Idol](https://huggingface.co/speridlabs/idol)** inside Forge Neo's img2img tab, or in a tab of its own on reForge. One picture goes in; the whole object comes out, including the sides the picture never showed, as a `.ply`, a `.spz` or a `.glb` mesh.
 
 <div align="center">
 
@@ -26,9 +27,9 @@ Turn **one picture of an object into a 3D Gaussian splat** with **[Idol](https:/
 </div>
 
 > [!Important]
-> **Work in progress.** Generation, Idol Turbo, the three file types and turning the finished object work in Forge Neo 2.31. So far it has been tested on one machine, with a handful of objects.
+> **Work in progress.** Generation, Idol Turbo, the three file types and turning the finished object work in Forge Neo 2.31 and in reForge. So far it has been tested with a handful of objects.
 >
-> On a Forge Neo that lacks something it needs, the extension stays disabled and says so in the console - Forge Neo itself keeps working as usual.
+> On a WebUI that lacks something it needs, the extension stays disabled and says so in the console - the WebUI itself keeps working as usual.
 
 ---
 
@@ -37,6 +38,7 @@ Turn **one picture of an object into a 3D Gaussian splat** with **[Idol](https:/
 - [What's New](#-whats-new)
 - [Examples](#-examples)
 - [Features](#-features)
+- [reForge](#-reforge)
 - [Installation](#-installation)
 - [Recommended Settings](#%EF%B8%8F-recommended-settings)
 - [Tips](#-tips)
@@ -45,6 +47,12 @@ Turn **one picture of an object into a 3D Gaussian splat** with **[Idol](https:/
 ---
 
 ## 🆕 What's New
+
+### v0.3.0 - Runs On reForge
+
+- **Runs on reForge** - the same install now also works on [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge) (Panchovix, Gradio 6), in a tab of its own called **Idol**: the same options, Idol Turbo, the three file types, the 3D viewer and turning the finished object. No reForge file is changed
+- **Finds its files by itself on reForge** - nothing to pick: the tab looks in the model folders, tells you which files it found and which are missing
+- **Forge Neo unchanged** - the same objects as v0.2.0, byte for byte
 
 ### v0.2.0 - Forge Neo's New Presets
 
@@ -107,24 +115,36 @@ The settings and what to expect from each are in the **[Examples](https://github
 
 ### 🎛️ Familiar Forge Controls
 
-- Runs inside img2img - no separate tab, no extra program
+- On Forge Neo it runs inside img2img - no separate tab, no extra program
 - Works with the Forge Neo model folders and the **VAE / Text Encoder** selector you already use
 - The **Idol** UI preset sets the sampler, schedule, steps, CFG and Shift
 - A small **Idol** panel holds the options and a **3D viewer** you can turn with the mouse
 
 ### 🛡️ Safe by Design
 
-- Changes no Forge Neo file - remove the extension and everything is as it was
-- Nothing to `pip install`: it uses what Forge Neo already has
-- Checks your Forge Neo at startup and stays disabled if something it needs is missing
+- Changes no Forge Neo or reForge file - remove the extension and everything is as it was
+- Nothing to `pip install`: it uses what the WebUI already has
+- Checks your WebUI at startup and stays disabled if something it needs is missing
 - Reads each file's header first, and says what is missing before loading anything
 - Other models are not affected
 
 ---
 
+## 🔁 reForge
+
+The extension also runs on **[reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)** (Panchovix, Gradio 6), in a tab of its own:
+
+1. Put the four files in the folders below. reForge's own `models/diffusion_models`, `models/clip_vision` and `models/text_encoders` work too
+2. Open the **Idol** tab. It says **Ready** and names the files, or tells you which one is missing; press **Refresh** after adding files
+3. Drop in a picture and press **Generate** in that tab
+
+There is no checkpoint, VAE or preset to pick, and the steps, CFG, shift and seed are in the tab. The objects are saved in `outputs/3d`. More in the wiki: **[Idol on reForge](https://github.com/eduardoabreu81/idol-forge-neo/wiki/reForge)**.
+
+---
+
 ## 📦 Installation
 
-1. Open Forge Neo WebUI
+1. Open Forge Neo or reForge
 2. Go to **Extensions** → **Install from URL**
 3. Paste: `https://github.com/eduardoabreu81/idol-forge-neo`
 4. Click **Install** and restart the WebUI
@@ -139,8 +159,8 @@ The settings and what to expect from each are in the **[Examples](https://github
 
 If you use FLUX.2 or Krea 2, you may already have `flux2-vae`.
 
-6. Pick the **Idol** UI preset (**idol** on an older Forge Neo), the `idol_fp16` checkpoint, and **all three** of the image encoder, the FLUX.2 VAE and the decoder under **VAE / Text Encoder**
-7. Go to **img2img**: the **Idol** panel appears there
+6. On reForge, go to the [Idol tab](#-reforge). On Forge Neo, pick the **Idol** UI preset (**idol** on an older Forge Neo), the `idol_fp16` checkpoint, and **all three** of the image encoder, the FLUX.2 VAE and the decoder under **VAE / Text Encoder**
+7. On Forge Neo, go to **img2img**: the **Idol** panel appears there
 
 These download by themselves the first time they are needed, into `models/Idol`:
 
@@ -174,7 +194,7 @@ The panel sets these for you. CFG 4 is what the Idol SDK calls guidance 3. With 
 
 **Idol mesh resolution** goes from 64 to 512. The default of 256 makes about 370,000 faces and a file of about 11 MB, in 10 to 20 seconds on the CPU. **Idol mesh smoothing** rounds the surface without shrinking it.
 
-Prompt, negative prompt, Width, Height, Resize mode and Denoising strength do nothing. An empty prompt is saved as `3D object`, because the sd-dynamic-prompts extension fails on an empty one.
+On Forge Neo, the prompt, negative prompt, Width, Height, Resize mode and Denoising strength do nothing. An empty prompt is saved as `3D object`, because the sd-dynamic-prompts extension fails on an empty one.
 
 ---
 
