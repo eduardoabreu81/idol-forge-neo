@@ -54,11 +54,6 @@ Turn **one picture of an object into a 3D Gaussian splat** with **[Idol](https:/
 - **Finds its files by itself on reForge** - nothing to pick: the tab looks in the model folders, tells you which files it found and which are missing
 - **Forge Neo unchanged** - the same objects as v0.2.0, byte for byte
 
-### v0.2.0 - Forge Neo's New Presets
-
-- **Works with Forge Neo's new UI presets** - after Forge Neo's [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680) the extension stayed disabled; it now loads on the new Forge Neo and on older ones. The preset is now called **Idol** and shows in Forge's **Preset Editor** (Settings > System), where you can change it
-- **Your own Idol presets count** - a preset you save in the Preset Editor for Idol, such as *Idol Fast*, is recognized as Idol: its img2img sampler, schedule, CFG and Shift are used when you pick an Idol checkpoint and when you untick Turbo, and by API requests that leave the Shift out
-
 Full version history: [Changelog](https://github.com/eduardoabreu81/idol-forge-neo/wiki/Changelog) on the wiki.
 
 ---
