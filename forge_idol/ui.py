@@ -149,10 +149,18 @@ class Options:
                           outputs=[viewer, self.rotate_status], queue=False, show_progress=HIDDEN_PROGRESS)
 
 
+def start_hidden(component):
+    """Forge's Gradio 6 port turns visible=False into "hidden" for anything with an elem_id, and a "hidden" component
+    updated before its tab is first opened (hide on load, show for the checkpoint) stays hidden. On Gradio 4 nothing changes."""
+    component.visible = False
+    return component
+
+
 class Panel:
     def __init__(self):
         self.saved = gr.State({"active": False})
         with gr.Accordion("Idol", open=True, visible=False, elem_id=f"{TAB}_idol_panel") as self.accordion:
+            start_hidden(self.accordion)
             gr.Markdown("The input image becomes a **3D object**, saved as a `.ply` next to your images. Use one object on a "
                         "plain background, or a PNG with transparency. Prompt, size and Denoising strength are not used.")
             self.options = Options(f"{TAB}_idol")
